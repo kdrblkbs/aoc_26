@@ -1,17 +1,38 @@
 fn part_1_shortest_sequence(barcode: &str) -> u64 {
     let instructions = to_instructions(barcode);
-    println!("{barcode} -> {instructions:?}");
-    // TODO:
-    0
+    for instruction in instructions {
+        let barcode_chars = barcode.chars().collect::<Vec<char>>();
+        let instruction_chars = instruction.chars().collect::<Vec<char>>();
+        let mut found_shortest_instruction = true;
+        for i in 0..barcode_chars.len() {
+            let instruction_code_index = i.rem_euclid(instruction_chars.len());
+            let current_bar_code_char = barcode_chars[i];
+            let current_instruction_char = instruction_chars[instruction_code_index];
+            let are_equal = current_bar_code_char == current_instruction_char;
+            if !are_equal {
+                found_shortest_instruction = false;
+                break;
+            }
+        }
+
+        if found_shortest_instruction {
+            return instruction.len() as u64
+        }
+    }
+    panic!("we should never end up here")
 }
 
 fn to_instructions(barcode: &str) -> Vec<String> {
     let mut instructions = Vec::new();
-    for i in 0..(barcode.len().div_ceil(2)) {
+    for i in 0..barcode.len() {
         let current = barcode[0..i+1].to_string();
         instructions.push(current);
     }
     instructions
+}
+
+fn to_barcodes(barcode: &str) -> Vec<String> {
+    todo!()
 }
 
 fn part_1(barcode: &str) -> u64 {
@@ -24,7 +45,7 @@ fn part_2(input: &str) -> u64 {
 
 // red (r), orange (o), yellow (y), green (g), blue (b), and violet (v).
 fn main() {
-    let input = std::fs::read_to_string("inputs/day03").expect("to read input");
+    let input = std::fs::read_to_string("inputs/day04").expect("to read input");
     let input = input.trim();
     let result_part_1 = part_1(input);
     println!("result part 1: {result_part_1}");
@@ -51,6 +72,12 @@ o??v???y
     #[test]
     fn test_part_1_shortest_sequence() {
         assert_eq!(part_1_shortest_sequence("rgbrgbrgbr"), 3);
+        assert_eq!(part_1_shortest_sequence("vrv"), 2);
+        assert_eq!(part_1_shortest_sequence("ovyvoovy"), 5);
+        assert_eq!(part_1_shortest_sequence("bvbgbvbg"), 4);
+        assert_eq!(part_1_shortest_sequence("bbbbbbbb"), 1);
+        assert_eq!(part_1_shortest_sequence("rrr"), 1);
+
         //assert_eq!(part_1_shortest_sequence("?rv"), 2);
         //assert_eq!(part_1_shortest_sequence("o??v???y"), 5);
         //assert_eq!(part_1_shortest_sequence("??bg?v??"), 4);
@@ -67,11 +94,17 @@ o??v???y
         assert_eq!(instructions[2], "rgb".to_string());
         assert_eq!(instructions[3], "rgbr".to_string());
         assert_eq!(instructions[4], "rgbrg".to_string());
+        assert_eq!(instructions[5], "rgbrgb".to_string());
+        assert_eq!(instructions[6], "rgbrgbr".to_string());
+        assert_eq!(instructions[7], "rgbrgbrg".to_string());
+        assert_eq!(instructions[8], "rgbrgbrgb".to_string());
+        assert_eq!(instructions[9], "rgbrgbrgbr".to_string());
 
         // vrv
         let instructions = to_instructions("vrv");
         assert_eq!(instructions[0], "v".to_string());
         assert_eq!(instructions[1], "vr".to_string());
+        assert_eq!(instructions[2], "vrv".to_string());
     }
 
     //#[test]
