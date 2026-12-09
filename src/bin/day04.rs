@@ -87,7 +87,6 @@ o??v???y
 
     #[test]
     fn test_part_1_to_instructions() {
-        // rgbrgbrgbr
         let instructions = to_instructions("rgbrgbrgbr");
         assert_eq!(instructions[0], "r".to_string());
         assert_eq!(instructions[1], "rg".to_string());
@@ -100,11 +99,32 @@ o??v???y
         assert_eq!(instructions[8], "rgbrgbrgb".to_string());
         assert_eq!(instructions[9], "rgbrgbrgbr".to_string());
 
-        // vrv
         let instructions = to_instructions("vrv");
         assert_eq!(instructions[0], "v".to_string());
         assert_eq!(instructions[1], "vr".to_string());
         assert_eq!(instructions[2], "vrv".to_string());
+    }
+
+    #[test]
+    fn test_part_1_to_barcodes() {
+        let barcodes = to_barcodes("rgbrgbrgbr");
+        assert_eq!(barcodes[0], "rgbrgbrgbr".to_string());
+
+        let barcodes = to_barcodes("?rv");
+        assert_eq!(barcodes[0], "rrv".to_string());
+        assert_eq!(barcodes[1], "vrv".to_string());
+
+        let barcodes = to_barcodes("o??v???y");
+        assert!(barcodes.contains(&"ovyvoovy".to_string()));
+
+        let barcodes = to_barcodes("??bg?v??");
+        assert!(barcodes.contains(&"bvbgbvbg".to_string()));
+
+        let barcodes = to_barcodes("??b?????");
+        assert_eq!(barcodes[0], "bbbbbbbb".to_string());
+
+        let barcodes = to_barcodes("???");
+        assert_eq!(barcodes[0], "rrr".to_string());
     }
 
     //#[test]
