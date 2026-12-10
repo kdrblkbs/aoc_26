@@ -15,8 +15,7 @@ impl Grid {
         }
 
         let mut elements: Vec<char> = Vec::new();
-        for y in 0..max_y {
-            let current = split[y];
+        for current in split.iter().take(max_y) {
             if max_x != current.len() {
                 panic!("faulty grid");
             }
@@ -40,7 +39,7 @@ impl Grid {
 }
 
 fn is_tree(grid: &Grid, x: usize, y: usize) -> bool {
-    return x < grid.max_x && y < grid.max_y && grid.get(x, y) == '#';
+    x < grid.max_x && y < grid.max_y && grid.get(x, y) == '#'
 }
 
 fn part_1(input: &str) -> u64 {
@@ -57,8 +56,8 @@ fn part_1(input: &str) -> u64 {
     let mut result_count = 0;
     for i in 0..trees.len() {
         let (x_current, y_current) = trees[i];
-        for j in i + 1..trees.len() {
-            let (x_next, y_next) = trees[j];
+        for next in trees.iter().skip(i + 1) {
+            let (x_next, y_next) = *next;
             if y_current != y_next {
                 continue;
             }
@@ -95,11 +94,12 @@ fn part_2(input: &str) -> u64 {
     let mut result_count = 0;
     for i in 0..trees.len() {
         let (a_x, a_y) = trees[i];
-        for j in i + 1..trees.len() {
-            let (b_x, b_y) = trees[j];
-            let (d_x, d_y) = (b_x - a_x, b_y - a_y);
-            let (c_x, c_y) = (a_x - d_y, a_y + d_x);
-            let (d_x, d_y) = (b_x - d_y, b_y + d_x);
+        for tree in trees.iter().skip(i + 1) {
+            //for j in i + 1..trees.len() {
+            let (b_x, b_y) = *tree;
+            let (distance_x, distance_y) = (b_x - a_x, b_y - a_y);
+            let (c_x, c_y) = (a_x - distance_y, a_y + distance_x);
+            let (d_x, d_y) = (b_x - distance_y, b_y + distance_x);
 
             if is_tree(&grid, c_x as usize, c_y as usize)
                 && is_tree(&grid, d_x as usize, d_y as usize)
