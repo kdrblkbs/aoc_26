@@ -1,4 +1,6 @@
-fn part_1_shortest_sequence(barcode: &str) -> u64 {
+use itertools::Itertools;
+
+fn shortest_sequence(barcode: &str) -> u64 {
     let instructions = to_instructions(barcode);
     for instruction in instructions {
         let barcode_chars = barcode.chars().collect::<Vec<char>>();
@@ -16,7 +18,7 @@ fn part_1_shortest_sequence(barcode: &str) -> u64 {
         }
 
         if found_shortest_instruction {
-            return instruction.len() as u64
+            return instruction.len() as u64;
         }
     }
     panic!("we should never end up here")
@@ -25,18 +27,86 @@ fn part_1_shortest_sequence(barcode: &str) -> u64 {
 fn to_instructions(barcode: &str) -> Vec<String> {
     let mut instructions = Vec::new();
     for i in 0..barcode.len() {
-        let current = barcode[0..i+1].to_string();
+        let current = barcode[0..i + 1].to_string();
         instructions.push(current);
     }
     instructions
 }
 
 fn to_barcodes(barcode: &str) -> Vec<String> {
-    todo!()
+    let mut barcodes = Vec::new();
+
+    let chars: Vec<char> = barcode.chars().collect();
+    if !chars.contains(&'?') {
+        barcodes.push(barcode.to_string());
+        return barcodes;
+    }
+
+    if chars.iter().all(|c| *c == '?') {
+        let mut rrrrs = String::new();
+        for _ in 0..barcode.len() {
+            rrrrs.push('r');
+        }
+        barcodes.push(rrrrs);
+        return barcodes;
+    }
+
+    let mut wildcard_indicies: Vec<usize> = Vec::new();
+    let mut chars_set: Vec<char> = Vec::new();
+    for (i, c) in chars.iter().enumerate() {
+        if *c == '?' {
+            wildcard_indicies.push(i);
+            continue;
+        }
+        if !chars_set.contains(c) {
+            chars_set.push(*c);
+        }
+    }
+
+    let mut sets : Vec<Vec<char>> = Vec::new();
+    for _ in 0..wildcard_indicies.len() {
+        sets.push(chars_set.clone());
+    }
+    let combos: Vec<Vec<char>> = sets
+        .into_iter()
+        .map(|s| s.into_iter())
+        .multi_cartesian_product()
+        .collect();
+
+    for combo in combos {
+        let mut copy = chars.clone();
+        for i in 0..wildcard_indicies.len() {
+            copy[wildcard_indicies[i]] = combo[i];
+        }
+        let mut new = String::new();
+        for c in copy {
+            new.push(c);
+        }
+        barcodes.push(new);
+    }
+
+    barcodes
 }
 
-fn part_1(barcode: &str) -> u64 {
-    0
+fn part_1(barcodes_from_input: &str) -> u64 {
+    let mut minimals : Vec<u64> = Vec::new();
+    let barcodes_from_input : Vec<&str> = barcodes_from_input.trim().split_whitespace().collect();
+    for barcode in barcodes_from_input {
+        let mut minimal = u64::MAX;
+        let barcodes = to_barcodes(barcode);
+        for item in barcodes {
+            let shortest = shortest_sequence(&item);
+            if shortest < minimal {
+                minimal = shortest;
+            }
+        }
+        if minimal == u64::MAX {
+            panic!("jumP!!!!");
+        }
+        minimals.push(minimal);
+    }
+
+    minimals.iter().sum()
 }
 
 fn part_2(input: &str) -> u64 {
@@ -57,26 +127,26 @@ fn main() {
 mod tests {
     use super::*;
 
-    const TEST_INPUT : &str = "rgbrgbrgbr
+    const TEST_INPUT: &str = "rgbrgbrgbr
 ?rv
 o??v???y
 ??bg?v??
 ??b?????
 ???";
 
-    //#[test]
-    //fn test_part_1() {
-    //    assert_eq!(part_1(TEST_INPUT), 16);
-    //}
+    #[test]
+    fn test_part_1() {
+        assert_eq!(part_1(TEST_INPUT), 16);
+    }
 
     #[test]
     fn test_part_1_shortest_sequence() {
-        assert_eq!(part_1_shortest_sequence("rgbrgbrgbr"), 3);
-        assert_eq!(part_1_shortest_sequence("vrv"), 2);
-        assert_eq!(part_1_shortest_sequence("ovyvoovy"), 5);
-        assert_eq!(part_1_shortest_sequence("bvbgbvbg"), 4);
-        assert_eq!(part_1_shortest_sequence("bbbbbbbb"), 1);
-        assert_eq!(part_1_shortest_sequence("rrr"), 1);
+        assert_eq!(shortest_sequence("rgbrgbrgbr"), 3);
+        assert_eq!(shortest_sequence("vrv"), 2);
+        assert_eq!(shortest_sequence("ovyvoovy"), 5);
+        assert_eq!(shortest_sequence("bvbgbvbg"), 4);
+        assert_eq!(shortest_sequence("bbbbbbbb"), 1);
+        assert_eq!(shortest_sequence("rrr"), 1);
 
         //assert_eq!(part_1_shortest_sequence("?rv"), 2);
         //assert_eq!(part_1_shortest_sequence("o??v???y"), 5);
@@ -129,7 +199,7 @@ o??v???y
 
     //#[test]
     //fn test_part_2() {
-    //    // TODO: 
-    //    assert_eq!(part_1(TEST_INPUT), 0);
+    //    // TODO:
+    //    assert_eq!(part_1("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"), 16);
     //}
 }
